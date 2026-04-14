@@ -1,0 +1,51 @@
+services:
+  nginx:
+    build: ./requirements/nginx
+    ports:
+      - 443:443
+    volumes:
+      - wp_data:/var/www/html
+      - /home/leogarci/inception/ssl:/etc/nginx/ssl
+    depends_on:
+      - wordpress
+    networks:
+      - inception
+
+  wordpress:
+    build: ./requirements/wordpress
+    volumes:
+      - wp_data:/var/www/html
+    depends_on:
+      - mariadb
+    env_file:
+      - ../.env
+    networks:
+      - inception
+
+  mariadb:
+    build: ./requirements/mariadb
+    env_file:
+      - ../.env
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - inception
+    ports:
+      - "3306:3306"
+
+volumes:
+  wp_data:
+    driver_opts:
+      type: none
+      device: /home/leogarci/data/wordpress
+      o: bind
+  db_data:
+    driver_opts:
+      type: none
+      device: /home/leogarci/data/mariadb
+      o: bind
+
+networks:
+  inception:
+    driver: bridge
+
